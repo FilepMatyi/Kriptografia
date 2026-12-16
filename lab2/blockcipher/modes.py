@@ -1,4 +1,6 @@
 # modes.py
+# feldarabolja az adatokat blokkokra es az ot mod valamelyike szerint kezeli oket
+# Nem tudja hogy AES vagy Vigenere
 
 def xor(a: bytes, b: bytes) -> bytes:
     return bytes(x ^ y for x, y in zip(a, b))
@@ -9,14 +11,15 @@ def split_blocks(data: bytes, bs: int) -> list[bytes]:
         raise ValueError("Az adat hossza nem többszöröse a blokkméretnek")
     return [data[i:i + bs] for i in range(0, len(data), bs)]
 
-
+# blokkok titkositasa egymastol fuggetlen
+# Ci = E(Pi)
 def ecb_encrypt(cipher, data, iv=None):
     return b"".join(cipher.encrypt_block(p) for p in split_blocks(data, cipher.block_size))
 
 def ecb_decrypt(cipher, data, iv=None):
     return b"".join(cipher.decrypt_block(c) for c in split_blocks(data, cipher.block_size))
 
-
+#Nyilt blokkot titkositas elott Xor - ol az elozo titkos blokkal
 def cbc_encrypt(cipher, data, iv):
     result, prev = [], iv
     for p in split_blocks(data, cipher.block_size):
@@ -32,7 +35,8 @@ def cbc_decrypt(cipher, data, iv):
         prev = c
     return b"".join(result)
 
-
+# az elozo titkos blokott, kezdetben IV-t titkositja 
+# es az eredmenyt XOrolja a nyilt blokkhoz
 def cfb_encrypt(cipher, data, iv):
     result, prev = [], iv
     for p in split_blocks(data, cipher.block_size):
@@ -48,7 +52,8 @@ def cfb_decrypt(cipher, data, iv):
         prev = c
     return b"".join(result)
 
-
+# IV-t titkositja ujra es ujra -- az igy kapott kulcsfolyamatot
+#  XOR - olja az adathoz
 def ofb(cipher, data, iv):
     result, o = [], iv
     for block in split_blocks(data, cipher.block_size):
@@ -56,7 +61,8 @@ def ofb(cipher, data, iv):
         result.append(xor(block, o))
     return b"".join(result)
 
-
+#Szamlalot titkosit, amely az 
+# Iv-bol indul es blokkokent eggyel no majd ezt Xorolja az adathoz
 def ctr(cipher, data, iv):
     bs = cipher.block_size
     counter = int.from_bytes(iv, "big")         

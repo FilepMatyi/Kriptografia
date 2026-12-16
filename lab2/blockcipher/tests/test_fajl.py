@@ -8,17 +8,17 @@ from blockcipher import encrypt_bytes, decrypt_bytes
 KEP = Path(__file__).parent / "test.jpg"
 
 KULCSOK = {
-    "AES-128": "MDEyMzQ1Njc4OWFiY2RlZg==",     # 16 bájt
-    "VIGENERE-BIN": "a3VsY3M=",                # "kulcs"
+    "AES-128": "MDEyMzQ1Njc4OWFiY2RlZg==",    
+    "VIGENERE-BIN": "a3VsY3M=",               
 }
-IV = "AAECAwQFBgcICQoLDA0ODw=="                # 16 bájt
+IV = "AAECAwQFBgcICQoLDA0ODw=="              
 
 
 @pytest.mark.parametrize("cipher", ["AES-128", "VIGENERE-BIN"])
 @pytest.mark.parametrize("mode", ["ECB", "CBC", "CFB", "OFB", "CTR"])
 def test_fajl_oda_vissza(cipher, mode):
     adat = KEP.read_bytes()
-    assert len(adat) >= 1024 * 1024            # legalább 1 MB
+    assert len(adat) >= 1024 * 1024           
 
     json_config = {
         "blocksize": 16,
@@ -32,5 +32,5 @@ def test_fajl_oda_vissza(cipher, mode):
     cfg = parse_config(json_config)
 
     titkos = encrypt_bytes(adat, cfg)
-    assert titkos != adat                         # tényleg megváltozott
-    assert decrypt_bytes(titkos, cfg) == adat     # bájtra visszajött
+    assert titkos != adat                        
+    assert decrypt_bytes(titkos, cfg) == adat    

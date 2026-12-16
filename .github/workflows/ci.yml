@@ -1,4 +1,4 @@
-name: CI
+name: CI lab3
 
 on: [push, pull_request]
 
@@ -7,16 +7,13 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: lab2/blockcipher
+        working-directory: lab3
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
-      - name: Függőségek telepítése
+      - name: Függőségek
         run: pip install -r requirements.txt
-
-      - name: Tesztek futtatása
+      - name: Tesztek
         run: python -m pytest -v

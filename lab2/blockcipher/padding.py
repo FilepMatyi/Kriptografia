@@ -1,15 +1,19 @@
+# kitoltes
+
+#titkositas elott feltolti az utolso blokkot hogy az adat egesz blokkokat adjon ki
 def pad(data: bytes, block_size: int, scheme: str) -> bytes:
 
     missing = block_size - len(data) % block_size
-
+    # csak nulloval
     if scheme == "ZERO":
+        # ha 0x00 - ra vegzodik es a hossza mar a blokkmeret tobbszorose
         if missing == block_size:
             return data
         return data + bytes(missing)
-
+    # 1 db egyes byte utanna nullak
     if scheme == "DES":
         return data + b"\x80" + bytes (missing - 1)
-
+    # annyi byte ahany hianyzik, valamint az erteke is ennyi
     if scheme == "SF":
         return data + bytes([missing]) * missing
 
